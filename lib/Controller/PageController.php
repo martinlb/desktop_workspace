@@ -61,7 +61,7 @@ class PageController extends Controller {
             }
         }
 
-        return new TemplateResponse('desktop_workspace', 'main', [
+        $response = new TemplateResponse('desktop_workspace', 'main', [
             'apps' => $apps,
             'firstVisit' => $firstVisit,
             'heartbeatUrl' => $this->urlGenerator->linkToRoute('desktop_workspace.settings.heartbeat'),
@@ -81,6 +81,10 @@ class PageController extends Controller {
             'debugEnabled' => $this->config->getAppValue(SettingsController::APP_ID, SettingsController::DEBUG_KEY, 'yes') !== 'no',
             'debugUrl' => $this->urlGenerator->linkToRoute('desktop_workspace.settings.debug'),
             'debugLogPath' => $dataDir . '/' . SettingsController::LOG_FILE,
-        ]);
+        ]);        
+        $csp = new \OCP\AppFramework\Http\ContentSecurityPolicy();
+        $csp->addAllowedFrameDomain("'self'");
+        $response->setContentSecurityPolicy($csp);
+        return $response;
     }
 }
